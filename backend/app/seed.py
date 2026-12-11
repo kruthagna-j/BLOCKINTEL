@@ -10,6 +10,8 @@ SAMPLES=[
  dict(name='Blue Harbor Transfers',legal_name='Blue Harbor Transfers GmbH',country='Germany',jurisdiction='Germany',website='https://example.de',service_type='Transfer',registration_status='Registered',regulator='BaFin',license_number='DEMO-BH-04',transparency_score=74,notes='Demonstration record. Verify against official sources.',source_notes='Illustrative seed data only.'),
  dict(name='Cedar Wallet Network',legal_name='Cedar Wallet Network LLC',country='United Arab Emirates',jurisdiction='UAE',website='https://example.ae',service_type='Wallet',registration_status='Unknown',regulator='',transparency_score=40,notes='No regulatory status supplied in this demo record.',source_notes='Illustrative seed data only.')]
 def seed():
+ if __import__('os').environ.get('ENVIRONMENT', 'development').lower() == 'production':
+  raise RuntimeError('Demo seed data is disabled in production.')
  Base.metadata.create_all(bind=engine); db=SessionLocal()
  try:
   if not db.scalar(select(User).where(User.email=='admin@blockintel.demo')): db.add(User(email='admin@blockintel.demo',password_hash=hash_password('Blockintel@123'),role='admin'))
