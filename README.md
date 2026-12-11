@@ -18,11 +18,11 @@ A full-stack VASP directory and indicative risk-review prototype, based on the u
 
 Keep both terminal windows open while using the app.
 
-## Demo login
+## Local demo login (development only)
 - Email: `admin@blockintel.demo`
 - Password: `Blockintel@123`
 
-The seed script creates this account if it does not exist and inserts sample providers only when the database is empty. Sample records are fictional/illustrative and are not claims about real businesses.
+These fixed credentials are for local demonstration only. Do not use them in a public deployment. The production seed script is disabled; create a unique administrator with the bootstrap instructions in [DEPLOYMENT.md](DEPLOYMENT.md). Sample records are fictional/illustrative and are not claims about real businesses.
 
 ## Implemented features
 - Login and authenticated API requests
@@ -55,7 +55,9 @@ Backend settings are read from `backend/.env`:
 - `SECRET_KEY` must be replaced with a long random secret before deployment
 - `CORS_ORIGINS` controls allowed frontend origins
 
-Frontend API URL can be set in `frontend/.env` as `VITE_API_URL=http://127.0.0.1:8000`.
+Frontend API URL can be set in `frontend/.env` as `VITE_API_URL=http://127.0.0.1:8000` for local development. For the Vercel single-domain setup, leave `VITE_API_URL` unset so the frontend calls the same-origin `/api` routes.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for Vercel Services, managed PostgreSQL, environment variables and production admin setup.
 
 ## Production work still required
 Before public or commercial deployment, add database migrations, hardened secret management, HTTPS, rate limiting, audit trails, backups, user/tenant administration, official registry integrations, source provenance and review workflows, sanctions/adverse-media provider integrations, a validated risk methodology, and security testing. This ZIP is a functional local prototype, not a production compliance platform.
