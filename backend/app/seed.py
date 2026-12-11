@@ -2,6 +2,7 @@ from sqlalchemy import select
 from .database import SessionLocal, Base, engine
 from .models import User, VASP
 from .security import hash_password
+from .config import settings
 from datetime import date
 SAMPLES=[
  dict(name='Northstar Digital Markets',legal_name='Northstar Digital Markets Ltd.',country='United Kingdom',jurisdiction='United Kingdom',website='https://example.com',service_type='Exchange',registration_status='Registered',regulator='Financial Conduct Authority',license_number='DEMO-FRN-001',transparency_score=88,notes='Demonstration record. Replace with verified registry evidence.',source_notes='Illustrative seed data only.'),
@@ -10,6 +11,8 @@ SAMPLES=[
  dict(name='Blue Harbor Transfers',legal_name='Blue Harbor Transfers GmbH',country='Germany',jurisdiction='Germany',website='https://example.de',service_type='Transfer',registration_status='Registered',regulator='BaFin',license_number='DEMO-BH-04',transparency_score=74,notes='Demonstration record. Verify against official sources.',source_notes='Illustrative seed data only.'),
  dict(name='Cedar Wallet Network',legal_name='Cedar Wallet Network LLC',country='United Arab Emirates',jurisdiction='UAE',website='https://example.ae',service_type='Wallet',registration_status='Unknown',regulator='',transparency_score=40,notes='No regulatory status supplied in this demo record.',source_notes='Illustrative seed data only.')]
 def seed():
+ if settings.environment.lower() == 'production':
+  raise RuntimeError('The demo seed is disabled in production. Use app.bootstrap_admin to create a real admin account.')
  Base.metadata.create_all(bind=engine); db=SessionLocal()
  try:
   if not db.scalar(select(User).where(User.email=='admin@blockintel.demo')): db.add(User(email='admin@blockintel.demo',password_hash=hash_password('Blockintel@123'),role='admin'))
