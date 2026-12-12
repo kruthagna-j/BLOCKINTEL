@@ -5,7 +5,7 @@ function App(){const[token,setToken]=useState(localStorage.getItem('bi_token')||
  const headers=useMemo(()=>({'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})}),[token]);
  async function req(path,opts={}){const r=await fetch(API+path,{...opts,headers:{...headers,...opts.headers}});if(!r.ok){let b={};try{b=await r.json()}catch{}throw Error(b.detail||`Request failed (${r.status})`)}if(path.endsWith('.csv'))return r.blob();return r.json()}
  async function load(){if(!token)return;try{setError('');const [me,s,m]=await Promise.all([req('/api/auth/me'),req('/api/dashboard'),req('/api/meta')]);setUser(me);setStats(s);setMeta(m);await loadRows()}catch(e){setError(e.message);if(/session|expired|credentials/i.test(e.message))logout()}}
- async function loadRows(){const p=new URLSearchParams();if(query)p.set('q',query);for(const[k,v]of Object.entries({risk,country,status,service}))if(v!=='All')p.set(k,k==='risk'?'risk':k,v);setRows(await req('/api/vasps?'+p.toString()))}
+ async function loadRows(){const p=new URLSearchParams();if(query)p.set('q',query);for(const[k,v]of Object.entries({risk,country,status,service}))if(v!=='All')p.set(k,v);setRows(await req('/api/vasps?'+p.toString()))}
  useEffect(()=>{if(token)load()},[token]);useEffect(()=>{if(token)loadRows().catch(e=>setError(e.message))},[query,risk,country,status,service]);
  function logout(){localStorage.removeItem('bi_token');setToken('');setUser(null);setRows([]);setPage('Overview')}
  async function signIn(e){e.preventDefault();setBusy(true);setError('');try{const x=await req('/api/auth/login',{method:'POST',body:JSON.stringify(login)});localStorage.setItem('bi_token',x.access_token);setToken(x.access_token)}catch(e){setError(e.message)}finally{setBusy(false)}}
